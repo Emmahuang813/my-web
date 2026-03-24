@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DICOM 檔案檢視器</title>
+    <script src="https://unpkg.com/hammerjs@2.0.8/hammer.js"></script>
+    <script src="https://unpkg.com/cornerstone-core"></script>
+    <script src="https://unpkg.com/dicom-parser"></script>
+    <script src="https://unpkg.com/cornerstone-wado-image-loader"></script>
+    <style>
+        #target { width: 512px; height: 512px; background: #000; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h3>請選取電腦中的 DICOM 檔案 (.dcm)</h3>
+    <input type="file" id="selectFile">
+    <div id="target"></div>
+
+    <script>
+        // 1. 初始化環境
+        cornerstoneWADOImageLoader.external.cornerstone = cornerstone;
+        cornerstoneWADOImageLoader.external.dicomParser = dicomParser;
+        const element = document.getElementById('target');
+        cornerstone.enable(element);
+
+        // 2. 監聽檔案上傳
+        document.getElementById('selectFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            // 建立一個 Cornerstone 識別的 ImageID
+            const imageId = cornerstoneWADOImageLoader.wadouri.fileManager.add(file);
+            
+            // 3. 載入並顯示
+            cornerstone.loadImage(imageId).then(function(image) {
+                const viewport = cornerstone.getDefaultViewportForImage(element, image);
+                cornerstone.displayImage(element, image, viewport);
+            }).catch(err => alert("這可能不是有效的 DICOM 檔案：" + err));
+        });
+    </script>
+</body>
+</html>
